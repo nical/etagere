@@ -15,13 +15,13 @@ const MAX_SHELVES: usize = u16::MAX as usize - 1;
 struct ShelfIndex(u16);
 
 impl ShelfIndex {
-    const NONE: Self = ShelfIndex(core::u16::MAX);
+    const NONE: Self = ShelfIndex(u16::MAX);
 
     fn index(self) -> usize { self.0 as usize }
 
-    fn is_some(self) -> bool { self.0 != core::u16::MAX }
+    fn is_some(self) -> bool { self.0 != u16::MAX }
 
-    fn is_none(self) -> bool { self.0 == core::u16::MAX }
+    fn is_none(self) -> bool { self.0 == u16::MAX }
 }
 
 #[repr(transparent)]
@@ -30,13 +30,13 @@ impl ShelfIndex {
 struct ItemIndex(u16);
 
 impl ItemIndex {
-    const NONE: Self = ItemIndex(core::u16::MAX);
+    const NONE: Self = ItemIndex(u16::MAX);
 
     fn index(self) -> usize { self.0 as usize }
 
-    fn is_some(self) -> bool { self.0 != core::u16::MAX }
+    fn is_some(self) -> bool { self.0 != u16::MAX }
 
-    fn is_none(self) -> bool { self.0 == core::u16::MAX }
+    fn is_none(self) -> bool { self.0 == u16::MAX }
 }
 
 #[derive(Clone)]
@@ -131,8 +131,8 @@ impl AtlasAllocator {
     fn init(&mut self) {
         assert!(self.size.width > 0);
         assert!(self.size.height > 0);
-        assert!(self.size.width <= core::u16::MAX as i32);
-        assert!(self.size.height <= core::u16::MAX as i32);
+        assert!(self.size.width <= u16::MAX as i32);
+        assert!(self.size.height <= u16::MAX as i32);
         assert!(
             self.size.width.checked_mul(self.size.height).is_some(),
             "The area of the atlas must fit in a i32 value"
@@ -223,7 +223,7 @@ impl AtlasAllocator {
         // unless they are empty (since they can bit vertically split) or
         // if we haven't found a good candidate.
         let bad_fit_threshold = height.saturating_add(height / 2);
-        let mut selected_shelf_height = core::u16::MAX;
+        let mut selected_shelf_height = u16::MAX;
         let mut selected_shelf = ShelfIndex::NONE;
         let mut selected_item = ItemIndex::NONE;
         let mut shelf_idx = self.first_shelf;
@@ -1153,7 +1153,7 @@ fn fuzz_01() {
 
     // Because of potential alignment we won't necessarily
     // succeed at allocation something this big
-    let s = core::u16::MAX as i32;
+    let s = u16::MAX as i32;
 
     let mut atlas = AtlasAllocator::new(size2(s, 64));
     if let Some(alloc) = atlas.allocate(size2(s, 64)) {
