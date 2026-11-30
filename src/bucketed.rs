@@ -1,5 +1,4 @@
 use core::num::Wrapping;
-use core::u16;
 use alloc::vec::Vec;
 
 use crate::{AllocatorOptions, DEFAULT_OPTIONS, Allocation, AllocId, Size, Rectangle, point2, size2};
@@ -206,8 +205,8 @@ impl BucketedAtlasAllocator {
     /// Allocate a rectangle in the atlas.
     pub fn allocate(&mut self, mut requested_size: Size) -> Option<Allocation> {
         if requested_size.is_empty()
-            || requested_size.width > core::u16::MAX as i32
-            || requested_size.height > core::u16::MAX as i32 {
+            || requested_size.width > u16::MAX as i32
+            || requested_size.height > u16::MAX as i32 {
             return None;
         }
 
@@ -220,7 +219,7 @@ impl BucketedAtlasAllocator {
 
         let (w, h) = convert_coordinates(self.flip_xy, requested_size.width as u16, requested_size.height as u16);
 
-        let mut selected_shelf = core::usize::MAX;
+        let mut selected_shelf = usize::MAX;
         let mut selected_bucket = BucketIndex::INVALID;
         let mut best_waste = u16::MAX;
 
@@ -278,7 +277,7 @@ impl BucketedAtlasAllocator {
             return self.alloc_from_bucket(selected_shelf, selected_bucket, w);
         }
 
-        return  None;
+        None
     }
 
     /// Deallocate a rectangle in the atlas.
@@ -459,9 +458,9 @@ impl BucketedAtlasAllocator {
 
         if let Some(range) = coalesce_range {
             let y_top = self.shelves[range.start].y + coalesced_height;
-            for i in range.start + 1 .. range.end {
-                self.shelves[i].y = y_top;
-                self.shelves[i].height = 0;
+            for shelf in &mut self.shelves[range.start + 1 .. range.end] {
+                shelf.y = y_top;
+                shelf.height = 0;
             }
 
             let shelf_index = range.start;
@@ -510,7 +509,7 @@ impl BucketedAtlasAllocator {
     }
 
     fn cleanup_shelves(&mut self) {
-        while self.shelves.len() > 0 {
+        while !self.shelves.is_empty() {
             {
                 let shelf = self.shelves.last().unwrap();
                 let mut bucket_index = shelf.first_bucket;
